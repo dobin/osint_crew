@@ -1,0 +1,59 @@
+enumerate_subdomains:
+  description: >
+    Use the Subfinder tool to enumerate all subdomains of {domain}.
+    Call the tool once with the domain "{domain}".
+    Return the full JSON output so the next agent can consume it.
+  expected_output: >
+    A JSON object containing the key "subdomains" with a list of all
+    discovered subdomain strings, e.g.
+    {{"domain": "example.com", "subdomains": ["a.example.com", "b.example.com"], "count": 2}}
+  agent: subdomain_enumerator
+
+check_domains:
+  description: >
+    You receive a list of subdomains from the previous task.
+    For EACH subdomain:
+      1. Use the "DNS Checker" tool to see if it resolves in DNS.
+      2. If it resolves, use the "Port 80 Checker" tool to see if port 80 is open.
+      3. If DNS does not resolve, mark webserver_reachable as false without checking port 80.
+    Collect the results into a JSON array of objects, each with keys:
+    "domain", "dns_exists" (bool), "webserver_reachable" (bool).
+    Return the full JSON array.
+  expected_output: >
+    A JSON array of objects like:
+    [{{"domain": "sub.example.com", "dns_exists": true, "webserver_reachable": true}}, ...]
+  agent: domain_analyzer
+
+triage_report:
+  description: >
+    Using the structured domain-check data from the previous task, write a
+    markdown report about the subdomains of {domain}.
+    The report should include:
+    - A summary table of ALL subdomains with columns: Domain, DNS Exists, Web Server Reachable
+    - A section highlighting potentially interesting domains (those with active
+      web servers, dev/staging-looking names, unusual subdomains)
+    - A brief conclusion
+    Format the output as clean markdown (no code fences around the whole document).
+  expected_output: >
+    A markdown report with a summary table and analysis of interesting subdomains.
+    Formatted as markdown without wrapping the entire output in code fences.
+  agent: domain_analyzer
+  output_file: report.md
+
+webinfo_gathering:
+  description: >
+    From the previous tasks you have the list of subdomains where
+    webserver_reachable is true.
+    For EACH of those reachable subdomains, use the "WhatWeb" tool to
+    fingerprint the web technologies.
+    After gathering all WhatWeb results, write a comprehensive markdown
+    summary that covers:
+    - Per-domain findings (server software, CMS, frameworks, interesting headers)
+    - Common patterns across all domains
+    - Any security-relevant observations (outdated software, exposed panels, etc.)
+    Format the output as clean markdown.
+  expected_output: >
+    A markdown summary of WhatWeb findings for all reachable subdomains.
+    Formatted as markdown without wrapping the entire output in code fences.
+  agent: webinfo_analyst
+  output_file: webinfo_report.md

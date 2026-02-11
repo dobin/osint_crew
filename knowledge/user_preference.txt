@@ -1,0 +1,7 @@
+This project performs OSINT subdomain analysis.
+The workflow is:
+1. Enumerate subdomains using subfinder
+2. Check DNS resolution and port 80 reachability for each subdomain
+3. Write a triage report of interesting domains
+4. Run WhatWeb fingerprinting on reachable web servers
+5. Write a technology summary report

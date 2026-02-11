@@ -1,0 +1,23 @@
+[project]
+name = "osinit_crew"
+version = "0.1.0"
+description = "osinit_crew using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[google-genai,tools]==1.9.3",
+]
+
+[project.scripts]
+osinit_crew = "osinit_crew.main:run"
+run_crew = "osinit_crew.main:run"
+train = "osinit_crew.main:train"
+replay = "osinit_crew.main:replay"
+test = "osinit_crew.main:test"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
